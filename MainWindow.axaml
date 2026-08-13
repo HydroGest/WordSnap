@@ -1,0 +1,41 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="700"
+        x:Class="WordSnap.MainWindow"
+        Title="WordSnap"
+        Width="1000"
+        Height="700"
+        MinWidth="820"
+        MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+    <Grid ColumnDefinitions="190,*">
+        <Border Grid.Column="0"
+                Background="{DynamicResource SidebarBackgroundBrush}"
+                Padding="16">
+            <StackPanel Spacing="8">
+                <TextBlock Text="WordSnap"
+                           FontSize="24"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource NavActiveForegroundBrush}"
+                           Margin="0,0,0,18" />
+                <Button x:Name="CaptureNavButton"
+                        Content="录入"
+                        Classes="nav active"
+                        Click="CaptureNavButton_OnClick" />
+                <Button x:Name="LibraryNavButton"
+                        Content="单词本"
+                        Classes="nav"
+                        Click="LibraryNavButton_OnClick" />
+                <Button x:Name="SettingsNavButton"
+                        Content="设置"
+                        Classes="nav"
+                        Click="SettingsNavButton_OnClick" />
+            </StackPanel>
+        </Border>
+        <ContentControl Grid.Column="1"
+                        x:Name="PageHost"
+                        Background="{DynamicResource PageBackgroundBrush}" />
+    </Grid>
+</Window>

@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="WordSnap.Views.CaptureView">
+    <Grid Margin="24" RowDefinitions="*,Auto" RowSpacing="12">
+        <StackPanel Grid.Row="1" Spacing="12">
+            <Button x:Name="SaveButton"
+                    Content="保存记录"
+                    Click="SaveButton_OnClick" />
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap" Opacity="0.8" />
+        </StackPanel>
+
+        <Grid Grid.Row="0" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" RowSpacing="12">
+            <TextBox Grid.Row="0"
+                     x:Name="SentenceBox"
+                     MinHeight="140"
+                     MaxHeight="240"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     FontSize="17"
+                     PlaceholderText="粘贴或输入句子，然后点击下面的单词" />
+
+            <ScrollViewer Grid.Row="1"
+                          x:Name="SentenceTokensScroll"
+                          MaxHeight="120"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto">
+                <WrapPanel x:Name="SentenceTokensPanel" />
+            </ScrollViewer>
+
+            <TextBlock Grid.Row="2" Text="待记录" FontWeight="SemiBold" />
+
+            <WrapPanel Grid.Row="3" x:Name="SelectedTermsPanel" />
+
+            <TextBox Grid.Row="4"
+                     x:Name="SourceBox"
+                     PlaceholderText="来源（可选）"
+                     TextChanged="SourceBox_OnTextChanged" />
+        </Grid>
+
+        <Popup x:Name="SourcePopup"
+               Grid.Row="0"
+               Placement="Bottom"
+               PlacementAnchor="BottomLeft"
+               PlacementGravity="BottomLeft"
+               VerticalOffset="4"
+               IsLightDismissEnabled="True">
+            <Border Classes="card" Padding="4">
+                <ListBox x:Name="SourceSuggestions"
+                         MinWidth="420"
+                         MaxHeight="180"
+                         SelectionChanged="SourceSuggestions_OnSelectionChanged" />
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>

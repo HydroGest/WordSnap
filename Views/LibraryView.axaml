@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:WordSnap.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
+             x:Class="WordSnap.Views.LibraryView">
+    <DockPanel Margin="24">
+        <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,16">
+            <Grid ColumnDefinitions="2*,*,*,Auto" ColumnSpacing="10">
+                <TextBox Grid.Column="0"
+                         x:Name="SearchBox"
+                         PlaceholderText="搜索词条、语境或来源"
+                         TextChanged="SearchBox_OnTextChanged" />
+                <ComboBox Grid.Column="1"
+                          x:Name="KindFilter"
+                          SelectedIndex="0"
+                          SelectionChanged="Filter_OnSelectionChanged">
+                    <ComboBoxItem Content="全部类型" />
+                    <ComboBoxItem Content="单词" />
+                    <ComboBoxItem Content="词组" />
+                </ComboBox>
+                <ComboBox Grid.Column="2"
+                          x:Name="StatusFilter"
+                          SelectedIndex="0"
+                          SelectionChanged="Filter_OnSelectionChanged">
+                    <ComboBoxItem Content="全部状态" />
+                    <ComboBoxItem Content="待生成" />
+                    <ComboBoxItem Content="生成中" />
+                    <ComboBoxItem Content="已生成" />
+                    <ComboBoxItem Content="失败" />
+                </ComboBox>
+                <Button Grid.Column="3"
+                        x:Name="ExportButton"
+                        Content="导出 Markdown"
+                        Click="ExportButton_OnClick" />
+            </Grid>
+            <TextBlock x:Name="SummaryText" Opacity="0.75" />
+        </StackPanel>
+
+        <Grid ColumnDefinitions="340,*" ColumnSpacing="16">
+            <ListBox x:Name="TermsList"
+                     SelectionChanged="TermsList_OnSelectionChanged">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LibraryItem">
+                        <StackPanel Margin="6" Spacing="4">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding Canonical}" FontWeight="SemiBold" FontSize="15" />
+                                <TextBlock Text="{Binding KindText}" Opacity="0.65" />
+                                <TextBlock Text="{Binding StatusText}" Opacity="0.65" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding MetaText}" Opacity="0.75" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <ScrollViewer Grid.Column="1"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="DetailPanel" Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock x:Name="DetailTerm" FontSize="26" FontWeight="SemiBold" />
+                        <TextBlock x:Name="DetailKind" Opacity="0.7" VerticalAlignment="Center" />
+                        <TextBlock x:Name="DetailStatus" Opacity="0.7" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button x:Name="RegenerateButton"
+                                Content="重新生成"
+                                IsVisible="False"
+                                Click="RegenerateButton_OnClick" />
+                        <Button x:Name="DeleteButton"
+                                Content="删除"
+                                Click="DeleteButton_OnClick" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock x:Name="DetailPhonetic" />
+                        <TextBlock x:Name="DetailPos" Opacity="0.75" />
+                    </StackPanel>
+                    <TextBlock x:Name="DetailMeaning" TextWrapping="Wrap" FontSize="15" />
+                    <TextBlock x:Name="DetailContextMeaning" TextWrapping="Wrap" FontSize="15" />
+                    <TextBlock x:Name="DetailMemoryTip" TextWrapping="Wrap" />
+                    <TextBlock Text="例句" FontWeight="SemiBold" />
+                    <ItemsControl x:Name="ExamplesList" />
+                    <TextBlock Text="搭配" FontWeight="SemiBold" />
+                    <ItemsControl x:Name="CollocationsList" />
+                    <TextBlock Text="语境" FontWeight="SemiBold" />
+                    <ItemsControl x:Name="OccurrencesList" />
+                    <TextBlock x:Name="DetailError" TextWrapping="Wrap" Foreground="#C42B1C" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</UserControl>
