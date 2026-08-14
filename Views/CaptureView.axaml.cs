@@ -15,8 +15,19 @@ public partial class CaptureView : UserControl
     private readonly GenerationService _generation;
     private readonly List<TokenInfo> _tokens = new();
     private readonly List<TokenSpan> _spans = new();
+    private readonly HashSet<Button> _hoveredButtons = new();
     private bool _suppressSourceSuggestions;
     private CancellationTokenSource? _flashCts;
+
+    private static readonly IBrush TokenDefaultBackground = Brushes.White;
+    private static readonly IBrush TokenDefaultForeground = new SolidColorBrush(Color.Parse("#111827"));
+    private static readonly IBrush TokenDefaultBorder = new SolidColorBrush(Color.Parse("#D8DEE9"));
+    private static readonly IBrush TokenHoverBackground = new SolidColorBrush(Color.Parse("#F1F5F9"));
+    private static readonly IBrush TokenHoverBorder = new SolidColorBrush(Color.Parse("#CBD5E1"));
+    private static readonly IBrush TokenSelectedBackground = new SolidColorBrush(Color.Parse("#2563EB"));
+    private static readonly IBrush TokenSelectedHoverBackground = new SolidColorBrush(Color.Parse("#1D4ED8"));
+    private static readonly IBrush TokenFlashBackground = new SolidColorBrush(Color.Parse("#F59E0B"));
+    private static readonly IBrush TokenWhiteForeground = Brushes.White;
 
     public CaptureView(WordBookStore store, GenerationService generation)
     {
@@ -74,6 +85,7 @@ public partial class CaptureView : UserControl
 
         _tokens.Clear();
         _spans.Clear();
+        _hoveredButtons.Clear();
         _flashCts?.Cancel();
         _flashCts = null;
         SentenceTokensPanel.Children.Clear();
@@ -91,13 +103,32 @@ public partial class CaptureView : UserControl
                 End = match.Index + match.Length
             });
 
+            var tokenHost = new Border
+            {
+                Child = new TextBlock
+                {
+                    Text = match.Value,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    HorizontalAlignment = HorizontalAlignment.Center
+                },
+                Padding = new Thickness(8, 4),
+                CornerRadius = new CornerRadius(4),
+                Background = TokenDefaultBackground,
+                BorderBrush = TokenDefaultBorder,
+                BorderThickness = new Thickness(1)
+            };
             var button = new Button
             {
-                Content = match.Value,
+                Content = tokenHost,
                 Tag = tokenIndex,
                 Margin = new Thickness(0, 0, 6, 6),
-                Padding = new Thickness(8, 4),
-                MinWidth = 30
+                Padding = new Thickness(0),
+                BorderThickness = new Thickness(0),
+                Background = Brushes.Transparent,
+                BorderBrush = Brushes.Transparent,
+                MinWidth = 30,
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                VerticalContentAlignment = VerticalAlignment.Stretch
             };
             button.Classes.Add("token");
             button.AddHandler(
@@ -105,7 +136,27 @@ public partial class CaptureView : UserControl
                 TokenButton_OnPointerPressed,
                 RoutingStrategies.Bubble,
                 true);
+            button.PointerMoved += TokenButton_OnPointerMoved;
+            button.PointerExited += TokenButton_OnPointerExited;
             SentenceTokensPanel.Children.Add(button);
+        }
+    }
+
+    private void TokenButton_OnPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            _hoveredButtons.Add(button);
+            ApplyTokenVisual(button, IsTokenSelected(button), true);
+        }
+    }
+
+    private void TokenButton_OnPointerExited(object? sender, PointerEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            _hoveredButtons.Remove(button);
+            ApplyTokenVisual(button, IsTokenSelected(button), false);
         }
     }
 
@@ -207,17 +258,53 @@ public partial class CaptureView : UserControl
             if (SentenceTokensPanel.Children[i] is Button button)
             {
                 var isSelected = _spans.Any(s => s.Start <= i && i <= s.End);
-                if (isSelected)
-                {
-                    button.Classes.Add("selected");
-                }
-                else
-                {
-                    button.Classes.Remove("selected");
-                }
-
+                ApplyTokenVisual(button, isSelected, _hoveredButtons.Contains(button));
                 button.Classes.Remove("flash");
             }
+        }
+    }
+
+    private bool IsTokenSelected(Button button)
+    {
+        return button.Tag is int index &&
+               _spans.Any(s => s.Start <= index && index <= s.End);
+    }
+
+    private void ApplyTokenVisual(Button button, bool isSelected, bool isHovered, bool isFlash = false)
+    {
+        if (button.Content is not Border tokenHost)
+        {
+            return;
+        }
+
+        IBrush background;
+        IBrush borderBrush;
+        IBrush foreground;
+
+        if (isFlash)
+        {
+            background = TokenFlashBackground;
+            borderBrush = TokenFlashBackground;
+            foreground = TokenWhiteForeground;
+        }
+        else if (isHovered)
+        {
+            background = isSelected ? TokenSelectedHoverBackground : TokenHoverBackground;
+            borderBrush = isSelected ? TokenSelectedHoverBackground : TokenHoverBorder;
+            foreground = isSelected ? TokenWhiteForeground : TokenDefaultForeground;
+        }
+        else
+        {
+            background = isSelected ? TokenSelectedBackground : TokenDefaultBackground;
+            borderBrush = isSelected ? TokenSelectedBackground : TokenDefaultBorder;
+            foreground = isSelected ? TokenWhiteForeground : TokenDefaultForeground;
+        }
+
+        tokenHost.Background = background;
+        tokenHost.BorderBrush = borderBrush;
+        if (tokenHost.Child is TextBlock tokenText)
+        {
+            tokenText.Foreground = foreground;
         }
     }
 
@@ -276,6 +363,7 @@ public partial class CaptureView : UserControl
         var tokenToUse = _flashCts.Token;
 
         button.Classes.Add("flash");
+        ApplyTokenVisual(button, IsTokenSelected(button), _hoveredButtons.Contains(button), true);
         StatusText.Text = $"已定位：{token}";
 
         try
